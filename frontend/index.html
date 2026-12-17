@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Steganography | KITS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="intro">
+  <video id="v1" src="/assets/audio_logo.mp4" playsinline preload="auto"></video>
+  <video id="v2" src="/assets/kits_logo.mp4" playsinline preload="auto" hidden></video>
+  <button id="start" hidden>Click to begin</button>
+  <button id="skip">Skip ›</button>
+</div>
+
+<canvas id="stars"></canvas>
+<div class="planet" aria-hidden="true"><i></i><i></i></div>
+
+<div id="app" hidden>
+<header class="shell">
+  <a class="brand" href="#dashboard"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 13v0M7 9v8M11 4v18M15 8v10M19 2v22M23 11v4"/></svg><span>AUDIO&nbsp;STEGANOGRAPHY</span></a>
+  <nav><a href="#dashboard">Dashboard</a><a href="#encode">Hide Data</a><a href="#decode">Extract Data</a><a href="#about">About</a><a href="#team">Team</a><a href="#settings">Settings</a></nav>
+</header>
+
+<main>
+<section id="dashboard" class="page">
+  <div class="hero">
+    <span class="chip">SYSTEM STATUS <b id="status">CHECKING</b></span>
+    <h1>HIDE.<br>ENCRYPT.<br><em>RECOVER.</em></h1>
+    <p>Conceal confidential messages and files inside ordinary WAV audio, protected by a password, compressed, encrypted and verified with SHA-256.</p>
+    <div class="cta"><a class="btn solid" href="#encode">Hide data ↗</a><a class="btn" href="#decode">Extract data +</a></div>
+  </div>
+  <aside class="stats glass" id="stats"></aside>
+  <div class="grid">
+    <article class="glass"><h3>Pipeline <small>ENCODE</small></h3>
+      <ol class="steps"><li>Build payload (text + files)</li><li>Compress with Zlib</li><li>Encrypt with Fernet, key from PBKDF2</li><li>Embed in keyed random LSB positions</li><li>Verify, then save the WAV</li></ol></article>
+    <article class="glass"><h3>Protection <small>SECURITY</small></h3>
+      <ul class="feat"><li>Fernet authenticated encryption</li><li>PBKDF2 key derivation with random salt</li><li>SHA-256 per text and file</li><li>Capacity check before writing</li><li>Older formats still readable</li></ul></article>
+    <article class="glass"><h3>Recent activity <small>THIS BROWSER</small></h3><ul class="feat" id="recent"><li>No activity yet.</li></ul></article>
+  </div>
+</section>
+
+<section id="encode" class="page" hidden>
+  <h2>Hide data</h2>
+  <div class="two">
+    <form class="glass" id="encForm">
+      <label>Cover audio (WAV)</label>
+      <label class="drop" id="encDrop"><input type="file" id="encWav" accept=".wav,audio/wav" hidden><span id="encWavName">Drop a .wav file or click to browse</span></label>
+      <label for="msg">Secret message</label><textarea id="msg" rows="4"></textarea>
+      <label>Secret files (optional)</label>
+      <label class="drop small"><input type="file" id="encFiles" multiple hidden><span id="encFilesName">Choose one or more files</span></label>
+      <label for="pw">Password (8+ characters)</label>
+      <div class="row"><input id="pw" type="password" autocomplete="new-password"><button type="button" class="btn" id="gen">Generate</button><button type="button" class="btn" id="eye">Show</button></div>
+      <label class="chk"><input type="checkbox" id="mailOn"> Also send the encoded audio by Gmail</label>
+      <div id="mailBox" hidden>
+        <label for="mTo">Recipient email</label><input id="mTo" type="text" autocomplete="off">
+        <label for="mFrom">Your Gmail</label><input id="mFrom" type="text" autocomplete="off">
+        <label for="mPw">Gmail app password</label><input id="mPw" type="password" autocomplete="off">
+        <p class="mono">Use a 16-character App Password, not your login password. It is used once to send and is never stored.</p>
+        <label for="mSub">Email subject</label><input id="mSub" type="text" value="Encoded audio file">
+        <label for="mBody">Email body</label><textarea id="mBody" rows="4">A secret message or file has been hidden inside the attached audio file.
+
+Decode Password: {password}
+
+Use the Audio Steganography app to decode it.</textarea>
+        <p class="mono">{password} is replaced by the decode password.</p>
+      </div>
+      <button class="btn solid wide" id="encGo">Encrypt and hide</button>
+    </form>
+    <div class="glass" id="encSide">
+      <h3>Capacity</h3>
+      <div id="cap" class="mono">Choose a WAV file to see its capacity.</div>
+      <div class="gauge"><i id="gaugeFill"></i></div>
+      <div id="encProg" hidden><div class="bar"><i></i></div><p class="mono"></p></div>
+      <div id="encOut"></div>
+    </div>
+  </div>
+</section>
+
+<section id="decode" class="page" hidden>
+  <h2>Extract data</h2>
+  <div class="two">
+    <form class="glass" id="decForm">
+      <label>Encoded audio (WAV)</label>
+      <label class="drop" id="decDrop"><input type="file" id="decWav" accept=".wav,audio/wav" hidden><span id="decWavName">Drop the encoded .wav file or click to browse</span></label>
+      <label for="pw2">Password</label>
+      <div class="row"><input id="pw2" type="password" autocomplete="current-password"><button type="button" class="btn" id="eye2">Show</button></div>
+      <button class="btn solid wide" id="decGo">Decrypt and extract</button>
+    </form>
+    <div class="glass">
+      <h3>Result</h3>
+      <div id="decProg" hidden><div class="bar"><i></i></div><p class="mono"></p></div>
+      <div id="decOut"><p class="mono">Extracted text and files appear here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="page" hidden>
+  <h2>Settings</h2>
+  <form class="glass" id="setForm" style="max-width:560px">
+    <label for="sComp">Compression level</label><select id="sComp"></select>
+    <label for="sLen">Generated password length</label><select id="sLen"></select>
+    <label for="sTime">SMTP timeout (seconds)</label><select id="sTime"></select>
+    <label class="chk"><input type="checkbox" id="sVer"> Verify encoded payload</label>
+    <label class="chk"><input type="checkbox" id="sInc"> Include password in Gmail</label>
+    <p class="mono">Saved in this browser only. Output files are downloaded, so no output folders are needed.</p>
+    <div class="row"><button type="button" class="btn" id="sReset">Restore defaults</button><button type="button" class="btn solid" id="sSave">Save</button></div>
+  </form>
+</section>
+
+<section id="about" class="page" hidden>
+  <h2>About the project</h2>
+  <div class="grid">
+    <article class="glass"><h3>What it does</h3><p>Audio Steganography hides confidential text and multiple files inside an uncompressed WAV file. To anyone listening, the audio is unchanged; only the correct password recovers the data.</p><h3>Objectives</h3><ul class="feat"><li>Hide data so it is not easily noticed</li><li>Protect it with a password</li><li>Detect any corruption on recovery</li></ul></article>
+    <article class="glass"><h3>How LSB works</h3><p>Every audio sample is a number. Changing its least significant bit shifts the value by one step, far too small to hear. Each hidden bit is stored in one such bit. Positions are chosen by a keyed permutation derived from your password, so the data is scattered, not stored in order.</p></article>
+    <article class="glass"><h3>Security</h3><p>The payload is compressed with Zlib, then encrypted with Fernet. The key comes from your password through PBKDF2 with a random salt. SHA-256 hashes confirm the recovered text and files match what was hidden. A wrong password fails safely.</p></article>
+    <article class="glass"><h3>Technologies</h3><ul class="feat"><li>Python, FastAPI (processing and API)</li><li>NumPy (fast LSB operations)</li><li>cryptography: Fernet, PBKDF2</li><li>Zlib and SHA-256</li><li>HTML, CSS and JavaScript (interface)</li></ul></article>
+  </div>
+</section>
+
+<section id="team" class="page" hidden>
+  <h2>Project team</h2>
+  <div class="grid four">
+    <article class="glass member"><span>SG</span><h3>Shaik Ghan Saida</h3></article>
+    <article class="glass member"><span>SA</span><h3>Shaik Abdul Raheem</h3></article>
+    <article class="glass member"><span>SM</span><h3>Shaik Mahbhu Subhani</h3></article>
+    <article class="glass member"><span>SM</span><h3>Shaik Mohammad Saleem</h3></article>
+  </div>
+  <p class="mono center">Audio Steganography Using Encryption · Final year project</p>
+</section>
+</main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
