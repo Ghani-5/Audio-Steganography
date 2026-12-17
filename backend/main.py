@@ -1,4 +1,4 @@
-import shutil, tempfile, threading, time, uuid
+import os, shutil, tempfile, threading, time, uuid
 from pathlib import Path
 
 import uvicorn
@@ -104,6 +104,8 @@ async def encode(audio: UploadFile = File(...), password: str = Form(...), messa
         raise HTTPException(400, "Invalid settings.")
     if send and not ("@" in recipient and "@" in gmail and app_password):
         raise HTTPException(400, "Enter the recipient, your Gmail and the Gmail app password.")
+    if send and os.environ.get("RENDER"):
+        raise HTTPException(400, "Email sending is blocked on this hosted server. Download the WAV and send it yourself, or run the app on your computer.")
     files = [f for f in files if f.filename]
     if not message and not files:
         raise HTTPException(400, "Enter a message or choose files to hide.")
@@ -133,7 +135,7 @@ async def encode(audio: UploadFile = File(...), password: str = Form(...), messa
 
             def mprog(p, t):
                 job["pct"] = max(job["pct"], min(int(p), 99))
-                job["stage"] = t
+                job["stage"] = t.replace("\u00e2\u20ac\u00a6", "\u2026")
             ok, err = engine.send_email(gmail.strip(), app_password, recipient.strip(), password, out,
                                         subject or "Encoded audio file", body, include_password, timeout, mprog)
             res["email"], res["email_error"] = ("sent", None) if ok else ("failed", err)
